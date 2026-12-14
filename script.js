@@ -1,14 +1,12 @@
 
-// ======================================
-// CONFIGURAÇÕES
-// ======================================
+/*
+  CONFIGURAÇÃO
+*/
 
 const MEU_WHATSAPP = "5599985289172";
 
-// ======================================
-// ELEMENTOS
-// ======================================
 
+// ELEMENTOS
 const intro = document.getElementById("intro");
 const contract = document.getElementById("contract");
 const certificateScreen = document.getElementById("certificateScreen");
@@ -16,15 +14,14 @@ const certificateScreen = document.getElementById("certificateScreen");
 const enterButton = document.getElementById("enterButton");
 const signButton = document.getElementById("signButton");
 
-const fullNameInput = document.getElementById("fullName");
+const fullNameInput = document.getElementById("fullNameInput");
 const acceptTerms = document.getElementById("acceptTerms");
-const customClausesInput = document.getElementById("customClauses");
+const customClausesInput = document.getElementById("customClausesInput");
+
 const formError = document.getElementById("formError");
 
 const certificateName = document.getElementById("certificateName");
 const certificateDate = document.getElementById("certificateDate");
-const certificateClauses = document.getElementById("certificateClauses");
-const certificateExtra = document.getElementById("certificateExtra");
 
 const whatsappButton = document.getElementById("whatsappButton");
 const confirmSentButton = document.getElementById("confirmSentButton");
@@ -34,18 +31,17 @@ const shareSection = document.getElementById("shareSection");
 const shareButton = document.getElementById("shareButton");
 const downloadButton = document.getElementById("downloadButton");
 
-// Dados da assinatura
+
+// DADOS DA ASSINATURA
 let signerName = "";
 let signerClauses = "";
 let signedAt = null;
+
 let whatsappOpened = false;
 let whatsappConfirmed = false;
 
 
-// ======================================
-// NAVEGAÇÃO
-// ======================================
-
+// ENTRAR NO CONTRATO
 enterButton.addEventListener("click", () => {
   intro.classList.add("hidden");
   contract.classList.remove("hidden");
@@ -57,27 +53,29 @@ enterButton.addEventListener("click", () => {
 });
 
 
-// ======================================
 // ASSINAR CONTRATO
-// ======================================
-
 signButton.addEventListener("click", () => {
-  signerName = fullNameInput.value.trim();
-  signerClauses = customClausesInput.value.trim();
+  const name = fullNameInput.value.trim();
 
-  if (!signerName) {
-    formError.textContent = "Por favor, informe seu nome completo.";
+  if (!name) {
+    formError.textContent =
+      "Antes de continuar, informe seu nome completo.";
+
     fullNameInput.focus();
     return;
   }
 
   if (!acceptTerms.checked) {
-    formError.textContent = "Você precisa aceitar os termos para assinar o contrato.";
+    formError.textContent =
+      "Você precisa aceitar os termos para assinar o contrato.";
+
     return;
   }
 
   formError.textContent = "";
 
+  signerName = name;
+  signerClauses = customClausesInput.value.trim();
   signedAt = new Date();
 
   showCertificate();
@@ -92,402 +90,318 @@ signButton.addEventListener("click", () => {
 });
 
 
-// ======================================
 // MOSTRAR CERTIFICADO
-// ======================================
-
+// As cláusulas adicionais NÃO aparecem no certificado.
 function showCertificate() {
   certificateName.textContent = signerName;
 
-  certificateDate.textContent = signedAt.toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric"
-  });
-
-  if (signerClauses) {
-    certificateExtra.classList.remove("hidden");
-    certificateClauses.textContent = signerClauses;
-  } else {
-    certificateExtra.classList.add("hidden");
-  }
+  certificateDate.textContent = signedAt.toLocaleDateString(
+    "pt-BR",
+    {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    }
+  );
 }
 
 
-// ======================================
-// MENSAGEM DO WHATSAPP
-// ======================================
-
+// MONTAR MENSAGEM DO WHATSAPP
+// As cláusulas adicionais continuam sendo enviadas para a Maya.
 function createWhatsAppMessage() {
-  const dateText = signedAt.toLocaleString("pt-BR", {
-    dateStyle: "short",
-    timeStyle: "short"
-  });
+  let message = `Olá, Maya! Vim confirmar oficialmente minha assinatura do Contrato de Amizade.
 
-  let message = `Olá, Maya! Vim oficialmente comunicar que assinei o Contrato de Amizade. 
+Nome: ${signerName}
 
-Nome da contratada: ${signerName}
-Data da assinatura: ${dateText}
+Data da assinatura: ${signedAt.toLocaleString("pt-BR")}
 
-Declaro que li e aceitei os termos do contrato. Agora sou oficialmente responsável por aturar a Maya.`;
+Declaro que aceitei os termos e condições dessa amizade.`;
 
   if (signerClauses) {
     message += `
 
-Minhas cláusulas adicionais:
+Cláusulas adicionais sugeridas:
 ${signerClauses}`;
   }
 
   message += `
 
-Contrato devidamente formalizado. Favor arquivar este documento no departamento de amizades.`;
+Atenciosamente,
+${signerName}`;
 
   return message;
 }
 
 
-// ======================================
 // ABRIR WHATSAPP
-// ======================================
-
 whatsappButton.addEventListener("click", () => {
   const message = createWhatsAppMessage();
 
-  const whatsappURL =
+  const url =
     `https://wa.me/${MEU_WHATSAPP}?text=${encodeURIComponent(message)}`;
 
-  // Abre o WhatsApp em uma nova aba.
-  window.open(whatsappURL, "_blank");
+  window.open(url, "_blank");
 
   whatsappOpened = true;
 
-  confirmSentButton.classList.remove("hidden");
-
   whatsappStatus.textContent =
-    "Depois de enviar a mensagem pelo WhatsApp, volte aqui e confirme o envio.";
+    "O WhatsApp foi aberto. Depois de enviar a mensagem, volte aqui para confirmar.";
 });
 
 
-// ======================================
-// CONFIRMAÇÃO MANUAL DO ENVIO
-// ======================================
-
+// CONFIRMAR ENVIO
 confirmSentButton.addEventListener("click", () => {
   if (!whatsappOpened) {
     whatsappStatus.textContent =
       "Primeiro, abra o WhatsApp pelo botão acima.";
+
     return;
   }
 
   whatsappConfirmed = true;
 
   whatsappStatus.textContent =
-    "Confirmação registrada. O certificado está liberado!";
-
-  confirmSentButton.textContent = "ENVIO CONFIRMADO ✓";
-  confirmSentButton.disabled = true;
-
-  confirmSentButton.style.opacity = "0.6";
-  confirmSentButton.style.cursor = "default";
+    "Confirmação registrada! Agora você pode compartilhar seu certificado.";
 
   shareSection.classList.remove("hidden");
 
-  shareSection.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
+  confirmSentButton.disabled = true;
+
+  confirmSentButton.textContent = "ENVIO CONFIRMADO";
 });
 
 
-// ======================================
-// GERAR IMAGEM DO CERTIFICADO
-// ======================================
+// QUEBRAR TEXTO NO CANVAS
+function wrapText(
+  context,
+  text,
+  x,
+  y,
+  maxWidth,
+  lineHeight,
+  maxLines = 4
+) {
+  const words = text.split(" ");
 
-async function generateCertificateImage() {
+  let line = "";
+  let lines = 0;
+
+  for (let i = 0; i < words.length; i++) {
+    const testLine = line + words[i] + " ";
+
+    const width = context.measureText(testLine).width;
+
+    if (width > maxWidth && i > 0) {
+      context.fillText(line.trim(), x, y);
+
+      line = words[i] + " ";
+      y += lineHeight;
+      lines++;
+
+      if (lines >= maxLines) {
+        return y;
+      }
+    } else {
+      line = testLine;
+    }
+  }
+
+  if (line.trim() && lines < maxLines) {
+    context.fillText(line.trim(), x, y);
+    y += lineHeight;
+  }
+
+  return y;
+}
+
+
+// GERAR IMAGEM DO CERTIFICADO
+// Não desenha nem exibe cláusulas adicionais.
+function generateCertificateImage() {
   const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
 
   canvas.width = 1080;
   canvas.height = 1920;
 
-  const width = canvas.width;
-  const height = canvas.height;
+  const ctx = canvas.getContext("2d");
 
-  // Fundo
-  ctx.fillStyle = "#f8f5ee";
-  ctx.fillRect(0, 0, width, height);
+  // FUNDO
+  ctx.fillStyle = "#f4eee4";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Moldura externa
-  ctx.strokeStyle = "#c8bdac";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(45, 45, width - 90, height - 90);
+  // BORDA EXTERNA
+  ctx.strokeStyle = "#9b2525";
+  ctx.lineWidth = 8;
+  ctx.strokeRect(55, 55, 970, 1810);
 
-  // Moldura interna
-  ctx.lineWidth = 1;
-  ctx.strokeRect(65, 65, width - 130, height - 130);
+  // BORDA INTERNA
+  ctx.strokeStyle = "#c9bda9";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(78, 78, 924, 1764);
 
-  // Marca
-  ctx.fillStyle = "#211f1c";
-  ctx.textAlign = "left";
-  ctx.font = "bold 48px 'Playfair Display', serif";
-  ctx.fillText("MAYA", 110, 160);
-
-  ctx.fillStyle = "#777168";
-  ctx.textAlign = "right";
-  ctx.font = "bold 19px 'DM Sans', sans-serif";
-  ctx.fillText("REGISTRO Nº 001", 970, 155);
-
-  // Selo
-  ctx.beginPath();
-  ctx.arc(540, 410, 72, 0, Math.PI * 2);
-  ctx.strokeStyle = "#a52d2d";
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(540, 410, 62, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.fillStyle = "#a52d2d";
+  // MARCA
+  ctx.fillStyle = "#9b2525";
   ctx.textAlign = "center";
-  ctx.font = "55px 'Playfair Display', serif";
-  ctx.fillText("M.", 540, 430);
+  ctx.font = "bold 38px Georgia";
+  ctx.fillText("MAYA", 540, 190);
 
-  // Título
-  ctx.fillStyle = "#a52d2d";
-  ctx.font = "bold 23px 'DM Sans', sans-serif";
-  ctx.fillText("CERTIFICADO OFICIAL", 540, 580);
+  ctx.fillStyle = "#6c6258";
+  ctx.font = "22px Arial";
+  ctx.fillText("DOCUMENTO OFICIAL DE AMIZADE", 540, 235);
 
-  ctx.fillStyle = "#211f1c";
-  ctx.font = "65px 'Playfair Display', serif";
-  ctx.fillText("Amizade", 540, 690);
+  // SELO
+  ctx.beginPath();
+  ctx.arc(540, 440, 105, 0, Math.PI * 2);
 
-  ctx.fillStyle = "#a52d2d";
-  ctx.fillText("Formalizada", 540, 770);
+  ctx.fillStyle = "#9b2525";
+  ctx.fill();
 
-  // Texto introdutório
-  ctx.fillStyle = "#625d54";
-  ctx.font = "27px 'DM Sans', sans-serif";
+  ctx.fillStyle = "#f4eee4";
+  ctx.font = "bold 70px Georgia";
+  ctx.fillText("M", 540, 465);
+
+  ctx.font = "18px Arial";
+  ctx.fillText("OFICIAL", 540, 505);
+
+  // TÍTULO
+  ctx.fillStyle = "#292621";
+  ctx.font = "24px Arial";
+  ctx.fillText("CERTIFICADO DE", 540, 650);
+
+  ctx.fillStyle = "#9b2525";
+  ctx.font = "bold 88px Georgia";
+  ctx.fillText("Amizade", 540, 755);
+
+  // DIVISÓRIA
+  ctx.fillStyle = "#9b2525";
+  ctx.fillRect(475, 805, 130, 3);
+
+  // TEXTO
+  ctx.fillStyle = "#6c6258";
+  ctx.font = "26px Arial";
   ctx.fillText("Certificamos que", 540, 890);
 
-  // Nome
-  ctx.fillStyle = "#211f1c";
-  ctx.font = "bold 42px 'Playfair Display', serif";
+  // NOME
+  ctx.fillStyle = "#292621";
+  ctx.font = "bold 46px Georgia";
 
-  const nameLines = wrapText(
+  const nameY = wrapText(
     ctx,
     signerName,
-    800
+    540,
+    990,
+    850,
+    60,
+    2
   );
 
-  let nameY = 970;
-
-  nameLines.slice(0, 2).forEach(line => {
-    ctx.fillText(line, 540, nameY);
-    nameY += 58;
-  });
-
-  ctx.strokeStyle = "#d5cec1";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(190, nameY + 5);
-  ctx.lineTo(890, nameY + 5);
-  ctx.stroke();
-
-  // Descrição
-  ctx.fillStyle = "#625d54";
-  ctx.font = "25px 'DM Sans', sans-serif";
+  // DESCRIÇÃO
+  ctx.fillStyle = "#6c6258";
+  ctx.font = "25px Arial";
 
   const description =
-    "aceitou oficialmente os termos e condições do Contrato de Amizade, tornando-se responsável por aturar a Maya por prazo indeterminado.";
+    "aceitou oficialmente os termos e condições do Contrato de Amizade, tornando-se responsável por aturar a Maya e participar das situações aleatórias que poderão surgir durante esta parceria.";
 
-  const descriptionLines = wrapText(ctx, description, 780);
+  wrapText(
+    ctx,
+    description,
+    540,
+    Math.max(nameY + 55, 1110),
+    790,
+    42,
+    4
+  );
 
-  let descriptionY = nameY + 85;
+  // DATA
+  ctx.fillStyle = "#786f64";
+  ctx.font = "19px Arial";
+  ctx.fillText("DATA DE FORMALIZAÇÃO", 540, 1510);
 
-  descriptionLines.slice(0, 4).forEach(line => {
-    ctx.fillText(line, 540, descriptionY);
-    descriptionY += 43;
-  });
+  ctx.fillStyle = "#292621";
+  ctx.font = "30px Georgia";
 
-  // Cláusulas adicionais
-  if (signerClauses) {
-    const boxY = Math.max(descriptionY + 50, 1330);
+  ctx.fillText(
+    signedAt.toLocaleDateString("pt-BR"),
+    540,
+    1560
+  );
 
-    ctx.fillStyle = "#eee9df";
-    ctx.fillRect(130, boxY, 820, 210);
+  // ASSINATURA
+  ctx.strokeStyle = "#292621";
+  ctx.lineWidth = 2;
 
-    ctx.strokeStyle = "#d5cec1";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(130, boxY, 820, 210);
-
-    ctx.fillStyle = "#a52d2d";
-    ctx.font = "bold 19px 'DM Sans', sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("CLÁUSULAS ADICIONAIS", 165, boxY + 42);
-
-    ctx.fillStyle = "#514d46";
-    ctx.font = "21px 'DM Sans', sans-serif";
-
-    const clauseLines = wrapText(ctx, signerClauses, 740);
-
-    let clauseY = boxY + 85;
-
-    clauseLines.slice(0, 4).forEach(line => {
-      ctx.fillText(line, 165, clauseY);
-      clauseY += 30;
-    });
-  }
-
-  // Data
-  const dateText = signedAt.toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric"
-  });
-
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#777168";
-  ctx.font = "bold 18px 'DM Sans', sans-serif";
-  ctx.fillText("DATA DE ASSINATURA", 140, 1650);
-
-  ctx.fillStyle = "#211f1c";
-  ctx.font = "25px 'DM Sans', sans-serif";
-  ctx.fillText(dateText, 140, 1695);
-
-  // Carimbo
-  ctx.save();
-  ctx.translate(810, 1650);
-  ctx.rotate(-0.08);
-
-  ctx.strokeStyle = "#a52d2d";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(-105, -45, 210, 90);
-
-  ctx.fillStyle = "#a52d2d";
-  ctx.textAlign = "center";
-  ctx.font = "bold 20px 'DM Sans', sans-serif";
-  ctx.fillText("OFICIALMENTE", 0, -5);
-  ctx.fillText("APROVADO", 0, 25);
-
-  ctx.restore();
-
-  // Rodapé
-  ctx.strokeStyle = "#d5cec1";
   ctx.beginPath();
-  ctx.moveTo(130, 1770);
-  ctx.lineTo(950, 1770);
+  ctx.moveTo(400, 1650);
+  ctx.lineTo(680, 1650);
   ctx.stroke();
 
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#777168";
-  ctx.font = "bold 17px 'DM Sans', sans-serif";
-  ctx.fillText("MAYA — DEPARTAMENTO DE AMIZADES", 540, 1810);
+  ctx.fillStyle = "#292621";
+  ctx.font = "bold 28px Georgia";
+  ctx.fillText("MAYA", 540, 1695);
 
-  ctx.fillStyle = "#a52d2d";
-  ctx.font = "bold 18px 'DM Sans', sans-serif";
+  ctx.fillStyle = "#786f64";
+  ctx.font = "17px Arial";
+  ctx.fillText("CONTRATANTE", 540, 1725);
+
+  // FRASE FINAL
+  ctx.fillStyle = "#9b2525";
+  ctx.font = "bold 20px Arial";
+
   ctx.fillText(
-    "ASSINEI. AGORA SOU OFICIALMENTE RESPONSÁVEL POR ATURAR A MAYA.",
+    "ASSINEI. AGORA SOU OFICIALMENTE",
+    540,
+    1790
+  );
+
+  ctx.fillText(
+    "RESPONSÁVEL POR ATURAR A MAYA.",
+    540,
+    1820
+  );
+
+  // RODAPÉ
+  ctx.fillStyle = "#786f64";
+  ctx.font = "15px Arial";
+
+  ctx.fillText(
+    "DOCUMENTO EXTRAOFICIALMENTE OFICIAL · MAYA © 2026",
     540,
     1850
   );
 
-  return new Promise(resolve => {
-    canvas.toBlob(blob => {
-      resolve(blob);
-    }, "image/png");
-  });
+  return canvas;
 }
 
 
-// ======================================
-// QUEBRAR TEXTO EM LINHAS
-// ======================================
-
-function wrapText(ctx, text, maxWidth) {
-  const words = text.split(/\s+/);
-  const lines = [];
-
-  let currentLine = "";
-
-  words.forEach(word => {
-    const testLine = currentLine
-      ? `${currentLine} ${word}`
-      : word;
-
-    const width = ctx.measureText(testLine).width;
-
-    if (width > maxWidth && currentLine) {
-      lines.push(currentLine);
-      currentLine = word;
-    } else {
-      currentLine = testLine;
-    }
-  });
-
-  if (currentLine) {
-    lines.push(currentLine);
-  }
-
-  return lines;
-}
-
-
-// ======================================
 // BAIXAR CERTIFICADO
-// ======================================
-
-downloadButton.addEventListener("click", async () => {
-  if (!whatsappConfirmed) return;
-
-  downloadButton.disabled = true;
-  downloadButton.textContent = "PREPARANDO IMAGEM...";
-
-  try {
-    const blob = await generateCertificateImage();
-
-    if (!blob) {
-      throw new Error("Não foi possível gerar a imagem.");
-    }
-
-    const imageURL = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = imageURL;
-    link.download = "certificado-amizade-maya.png";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(imageURL), 1000);
-
-  } catch (error) {
-    alert("Não foi possível salvar a imagem. Tente novamente.");
-    console.error(error);
-
-  } finally {
-    downloadButton.disabled = false;
-    downloadButton.textContent = "SALVAR IMAGEM NO CELULAR";
+downloadButton.addEventListener("click", () => {
+  if (!whatsappConfirmed) {
+    return;
   }
+
+  const canvas = generateCertificateImage();
+
+  const link = document.createElement("a");
+
+  link.download = "certificado-amizade-maya.png";
+  link.href = canvas.toDataURL("image/png");
+
+  link.click();
 });
 
 
-// ======================================
 // COMPARTILHAR CERTIFICADO
-// ======================================
-
 shareButton.addEventListener("click", async () => {
-  if (!whatsappConfirmed) return;
+  if (!whatsappConfirmed) {
+    return;
+  }
 
-  shareButton.disabled = true;
-  shareButton.textContent = "PREPARANDO...";
+  const canvas = generateCertificateImage();
 
-  try {
-    const blob = await generateCertificateImage();
-
+  canvas.toBlob(async (blob) => {
     if (!blob) {
-      throw new Error("Não foi possível gerar a imagem.");
+      alert("Não foi possível gerar o certificado.");
+      return;
     }
 
     const file = new File(
@@ -496,46 +410,31 @@ shareButton.addEventListener("click", async () => {
       { type: "image/png" }
     );
 
-    // Compartilhamento nativo, quando disponível.
     if (
+      navigator.share &&
       navigator.canShare &&
-      navigator.canShare({ files: [file] }) &&
-      navigator.share
+      navigator.canShare({ files: [file] })
     ) {
-      await navigator.share({
-        title: "Meu certificado de amizade",
-        text: "Contrato de amizade oficialmente assinado!",
-        files: [file]
-      });
-
+      try {
+        await navigator.share({
+          files: [file],
+          title: "Meu certificado de amizade",
+          text: "Agora sou oficialmente responsável por aturar a Maya."
+        });
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          alert("Não foi possível compartilhar o certificado.");
+        }
+      }
     } else {
-      // Se o compartilhamento não estiver disponível,
-      // o usuário poderá salvar a imagem.
-      const imageURL = URL.createObjectURL(blob);
       const link = document.createElement("a");
 
-      link.href = imageURL;
       link.download = "certificado-amizade-maya.png";
+      link.href = URL.createObjectURL(blob);
 
-      document.body.appendChild(link);
       link.click();
-      link.remove();
 
-      setTimeout(() => URL.revokeObjectURL(imageURL), 1000);
-
-      alert(
-        "O compartilhamento não está disponível neste navegador. A imagem do certificado foi baixada para você compartilhar manualmente."
-      );
+      URL.revokeObjectURL(link.href);
     }
-
-  } catch (error) {
-    if (error.name !== "AbortError") {
-      console.error(error);
-      alert("Não foi possível compartilhar o certificado. Tente salvar a imagem.");
-    }
-
-  } finally {
-    shareButton.disabled = false;
-    shareButton.textContent = "COMPARTILHAR CERTIFICADO";
-  }
+  }, "image/png");
 });
